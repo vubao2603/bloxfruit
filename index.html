@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Thông Báo Code Blox Fruits</title>
+  <meta name="description" content="Trang thông báo code Blox Fruits - cập nhật, sao chép, lưu trữ và quản lý code." />
+
+  <style>
+    :root {
+      --bg:#0f1720;
+      --card:#0b1220;
+      --muted:#94a3b8;
+      --accent:#ffcc00;
+      --glass: rgba(255,255,255,0.04);
+      --success: #10b981;
+      --danger:#ef4444;
+      --shadow: 0 6px 18px rgba(2,6,23,0.6);
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+
+    * { box-sizing:border-box }
+
+    html,body {
+      height:100%;
+      margin:0;
+      background:linear-gradient(180deg,#071021 0%, #081427 60%);
+      color:#e6eef8
+    }
+
+    .container {
+      max-width:980px;
+      margin:32px auto;
+      padding:24px
+    }
+
+    header {
+      display:flex;
+      gap:16px;
+      align-items:center
+    }
+
+    .logo {
+      width:72px;
+      height:72px;
+      border-radius:12px;
+      background:linear-gradient(135deg,#1f2937,#0b1220);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      color:var(--accent);
+      font-size:20px;
+      box-shadow:var(--shadow)
+    }
+
+    h1 { margin:0; font-size:24px }
+    p.lead { margin:6px 0 0; color:var(--muted) }
+
+    .grid {
+      display:grid;
+      grid-template-columns:1fr 360px;
+      gap:18px;
+      margin-top:18px
+    }
+
+    /* Left column */
+    .card {
+      background:var(--card);
+      border-radius:12px;
+      padding:14px;
+      box-shadow:var(--shadow)
+    }
+
+    .controls {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center
+    }
+
+    .search {
+      flex:1;
+      display:flex;
+      gap:8px
+    }
+
+    input,select,button,textarea {
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.06);
+      padding:8px 10px;
+      border-radius:8px;
+      color:inherit
+    }
+
+    input::placeholder { color:var(--muted) }
+
+    button {
+      cursor:pointer;
+      border:none;
+      background:var(--accent);
+      color:#071021;
+      font-weight:700
+    }
+
+    .btn-ghost {
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.06);
+      color:var(--muted)
+    }
+
+    .list {
+      margin-top:12px;
+      display:flex;
+      flex-direction:column;
+      gap:10px
+    }
+
+    .item {
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+      padding:10px;
+      border-radius:10px;
+      background:linear-gradient(180deg,var(--glass),transparent)
+    }
+
+    .meta {
+      display:flex;
+      gap:12px;
+      align-items:center
+    }
+
+    .code-pill {
+      padding:6px 10px;
+      border-radius:8px;
+      font-weight:700;
+      background:#0b1830
+    }
+
+    .tag {
+      padding:6px 8px;
+      border-radius:8px;
+      font-size:12px
+    }
+
+    .new {
+      background:rgba(16,185,129,0.12);
+      color:var(--success);
+      border:1px solid rgba(16,185,129,0.14)
+    }
+
+    .active {
+      background:rgba(255,204,0,0.08);
+      color:var(--accent);
+      border:1px solid rgba(255,204,0,0.09)
+    }
+
+    .expired {
+      background:rgba(239,68,68,0.08);
+      color:var(--danger);
+      border:1px solid rgba(239,68,68,0.09);
+      text-decoration:line-through
+    }
+
+    .right-col { position:sticky; top:24px }
+
+    form.add-form {
+      display:flex;
+      flex-direction:column;
+      gap:8px
+    }
+
+    label { font-size:13px; color:var(--muted) }
+    small.hint { color:var(--muted) }
+
+    footer {
+      margin-top:18px;
+      text-align:center;
+      color:var(--muted);
+      font-size:13px
+    }
+
+    /* Responsive */
+    @media (max-width:900px) {
+      .grid { grid-template-columns:1fr }
+      .right-col { position:static }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <header>
+      <div class="logo">BF</div>
+      <div>
+        <h1>Thông Báo Code Blox Fruits</h1>
+        <p class="lead">
+          Cập nhật code mới nhất — sao chép nhanh, lưu trữ và quản lý. (Lưu trên trình duyệt)
+        </p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <div class="controls">
+            <div class="search">
+              <input id="q" placeholder="Tìm theo code hoặc mô tả..." />
+              <select id="filterStatus" title="Lọc theo trạng thái">
+                <option value="all">Tất cả</option>
+                <option value="new">Mới</option>
+                <option value="active">Còn hạn</option>
+                <option value="expired">Hết hạn</option>
+              </select>
+            </div>
+            <button id="btnRefresh" class="btn-ghost">🔄 Refresh</button>
+            <button id="btnClear" class="btn-ghost">🧹 Xóa hết</button>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <small class="hint">
+              Mẹo: click nút <b>Sao chép</b> để copy code, click <b>Trạng thái</b> để đổi trạng thái.
+            </small>
+          </div>
+
+          <div class="list" id="list"></div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="card" id="logCard" style="display:none">
+          <h3 style="margin:0 0 8px 0">Lịch sử hành động</h3>
+          <div id="log"></div>
+        </div>
+      </div>
+
+      <aside class="right-col">
+        <div class="card">
+          <h3 style="margin:0 0 6px 0">Thêm code mới</h3>
+
+          <form id="addForm" class="add-form">
+            <label for="code">Code:</label>
+            <input id="code" required placeholder="VD: UPDATE25" />
+
+            <label for="desc">Mô tả (tùy chọn):</label>
+            <input id="desc" placeholder="Ví dụ: 2x EXP 1 giờ" />
+
+            <label for="expires">Ngày hết hạn (tùy chọn):</label>
+            <input id="expires" type="date" />
+
+            <label for="status">Trạng thái:</label>
+            <select id="status">
+              <option value="new">Mới</option>
+              <option value="active" selected>Còn hạn</option>
+              <option value="expired">Hết hạn</option>
+            </select>
+
+            <div style="display:flex;gap:8px;margin-top:6px">
+              <button type="submit">➕ Thêm</button>
+              <button id="btnImport" type="button" class="btn-ghost">⬆️ Import JSON</button>
+            </div>
+
+            <small class="hint">
+              Dữ liệu được lưu cục bộ trên trình duyệt. Muốn share, xuất file JSON.
+            </small>
+          </form>
+
+          <hr style="border:none;border-top:1px solid rgba(255,255,255,0.04);margin:12px 0" />
+
+          <h3 style="margin:0 0 6px 0">Cài đặt</h3>
+          <div style="display:flex;gap:8px;flex-direction:column">
+            <button id="exportJson" class="btn-ghost">⬇️ Xuất JSON</button>
+            <button id="clearExpired" class="btn-ghost">🗑️ Xóa code hết hạn</button>
+            <label style="margin-top:6px">
+              <input type="checkbox" id="autoMarkExpired" /> Tự động đánh dấu hết hạn theo ngày
+            </label>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      <div>
+        Made with ❤️ — Mở file này bằng trình duyệt. Muốn host lên GitHub Pages? Mình hướng dẫn tiếp.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // ======= Data model & utils =======
+    const LS_KEY = 'blox_codes_v1';
+    const logEl = document.getElementById('log');
+    const logCard = document.getElementById('logCard');
+
+    function nowISO() {
+      return new Date().toISOString();
+    }
+
+    function load() {
+      try {
+        return JSON.parse(localStorage.getItem(LS_KEY) || 'null') || defaultData();
+      } catch(e) {
+        return defaultData();
+      }
+    }
+
+    function save(data) {
+      localStorage.setItem(LS_KEY, JSON.stringify(data));
+    }
+
+    function defaultData() {
+      return {
+        codes:[
+          {
+            id:genId(),
+            code:'EXAMPLE100',
+            desc:'Ví dụ: 100 beli',
+            status:'active',
+            created:nowISO(),
+            expires:null
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+          {
+            id:genId(),
+            code:'OLD_CODE',
+            desc:'Hết hạn ví dụ',
+            status:'expired',
+            created:nowISO(),
+            expires:'2024-12-31'
+          },
+
+
+        ],
+        history:[]
+      };
+    }
+
+    function genId() {
+      return 'id_' + Math.random().toString(36).slice(2,9);
+    }
+
+    function addLog(text) {
+      const d = load();
+      d.history.unshift({t:nowISO(), text});
+      if(d.history.length>80) d.history.pop();
+      save(d);
+      renderLog();
+    }
+
+    // ======= Rendering =======
+    const listEl = document.getElementById('list');
+
+    function render() {
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      const filter = document.getElementById('filterStatus').value;
+      const data = load();
+
+      // optionally auto mark expired
+      if(document.getElementById('autoMarkExpired').checked) {
+        const today = new Date();
+        data.codes.forEach(c=>{
+          if(c.expires) {
+            const ex = new Date(c.expires + 'T23:59:59');
+            if(ex < today) {
+              c.status = 'expired';
+            }
+          }
+        });
+        save(data);
+      }
+
+      let items = data.codes.slice().sort((a,b)=> new Date(b.created) - new Date(a.created));
+      if(filter!=='all') items = items.filter(i=>i.status===filter);
+      if(q) items = items.filter(i=> (i.code + ' ' + (i.desc||'')).toLowerCase().includes(q));
+
+      listEl.innerHTML = '';
+      if(items.length===0) {
+        listEl.innerHTML = '<div style="color:var(--muted);padding:18px;border-radius:10px">Không tìm thấy code nào.</div>';
+        return;
+      }
+
+      for(const it of items) {
+        const row = document.createElement('div');
+        row.className='item';
+
+        const left = document.createElement('div');
+        left.className='meta';
+
+        const pill = document.createElement('div');
+        pill.className='code-pill';
+        pill.textContent = it.code;
+
+        const desc = document.createElement('div');
+        desc.style.maxWidth='420px';
+        desc.innerHTML = 
+          `<div style="font-weight:700">${escapeHtml(it.desc||'—')}</div>
+           <div style="font-size:12px;color:var(--muted)">
+             Thêm: ${new Date(it.created).toLocaleString('vi-VN')} 
+             ${it.expires? ' • Hết hạn: ' + it.expires : ''}
+           </div>`;
+
+        left.appendChild(pill);
+        left.appendChild(desc);
+
+        const right = document.createElement('div');
+        right.style.display='flex';
+        right.style.gap='8px';
+        right.style.alignItems='center';
+
+        // status button
+        const st = document.createElement('button');
+        st.className='btn-ghost tag ' + (it.status==='new'? 'new': it.status==='active'? 'active':'expired');
+        st.textContent = it.status.toUpperCase();
+        st.addEventListener('click',()=>{ toggleStatus(it.id); });
+
+        const copy = document.createElement('button');
+        copy.textContent='Sao chép';
+        copy.addEventListener('click',()=>{
+          navigator.clipboard.writeText(it.code).then(()=>{
+            addLog('Sao chép code: ' + it.code);
+            flash(copy,'Đã sao chép!');
+          }).catch(()=>{
+            alert('Trình duyệt không hỗ trợ clipboard.');
+          });
+        });
+
+        const del = document.createElement('button');
+        del.className='btn-ghost';
+        del.textContent='Xóa';
+        del.addEventListener('click',()=>{
+          if(confirm('Xóa code "'+it.code+'"?')) {
+            removeCode(it.id);
+          }
+        });
+
+        right.appendChild(st);
+        right.appendChild(copy);
+        right.appendChild(del);
+
+        row.appendChild(left);
+        row.appendChild(right);
+        listEl.appendChild(row);
+      }
+    }
+
+    function renderLog() {
+      const d = load();
+      if(d.history.length===0) {
+        logCard.style.display='none';
+        return;
+      }
+      logCard.style.display='block';
+      logEl.innerHTML = d.history.map(h=>
+        `<div style="padding:6px 0;border-bottom:1px dashed rgba(255,255,255,0.02)">
+          <small style="color:var(--muted)">${new Date(h.t).toLocaleString('vi-VN')}</small>
+          <div>${escapeHtml(h.text)}</div>
+        </div>`).join('');
+    }
+
+    // ======= Actions =======
+    function addCode(obj) {
+      const d = load();
+      d.codes.unshift(obj);
+      save(d);
+      addLog('Thêm code: ' + obj.code);
+      render();
+    }
+
+    function removeCode(id) {
+      const d = load();
+      const item = d.codes.find(x=>x.id===id);
+      d.codes = d.codes.filter(x=>x.id!==id);
+      save(d);
+      addLog('Xóa code: ' + (item?item.code:id));
+      render();
+    }
+
+    function toggleStatus(id) {
+      const d = load();
+      const it = d.codes.find(x=>x.id===id);
+      if(!it) return;
+      const order = ['new','active','expired'];
+      it.status = order[(order.indexOf(it.status)+1)%order.length];
+      save(d);
+      addLog('Đổi trạng thái '+it.code+' -> '+it.status);
+      render();
+    }
+
+    function clearAll() {
+      if(!confirm('Bạn có chắc muốn xóa tất cả code?')) return;
+      localStorage.removeItem(LS_KEY);
+      render();
+      addLog('Xóa toàn bộ dữ liệu');
+    }
+
+    function exportJson() {
+      const d = load();
+      const blob = new Blob([JSON.stringify(d, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'blox_codes_export.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      addLog('Xuất JSON');
+    }
+
+    function importJson() {
+      const inp = document.createElement('input');
+      inp.type='file';
+      inp.accept='application/json';
+      inp.onchange = ()=>{
+        const f = inp.files[0];
+        if(!f) return;
+        const reader = new FileReader();
+        reader.onload = ()=>{
+          try {
+            const parsed = JSON.parse(reader.result);
+            if(parsed.codes){
+              save(parsed);
+              addLog('Import JSON thành công');
+              render();
+            } else {
+              alert('File không hợp lệ');
+            }
+          } catch(e){
+            alert('Không đọc được file');
+          }
+        };
+        reader.readAsText(f);
+      };
+      inp.click();
+    }
+
+    function clearExpired() {
+      const d = load();
+      const before = d.codes.length;
+      d.codes = d.codes.filter(c=>c.status!=='expired');
+      save(d);
+      addLog('Xóa mã hết hạn (' + (before - d.codes.length) + ')');
+      render();
+    }
+
+    // ======= Helpers =======
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, function(m){
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
+      });
+    }
+
+    function flash(btn,text) {
+      const orig = btn.textContent;
+      btn.textContent = text;
+      setTimeout(()=> btn.textContent = orig,1200);
+    }
+
+    // ======= Events =======
+    document.getElementById('addForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      const code = document.getElementById('code').value.trim();
+      if(!code) return alert('Nhập code');
+      const desc = document.getElementById('desc').value.trim();
+      const expires = document.getElementById('expires').value || null;
+      const status = document.getElementById('status').value;
+      addCode({
+        id:genId(),
+        code:code,
+        desc:desc,
+        status:status,
+        created:nowISO(),
+        expires:expires
+      });
+      e.target.reset();
+    });
+
+    document.getElementById('btnClear').addEventListener('click', clearAll);
+    document.getElementById('btnRefresh').addEventListener('click', render);
+    document.getElementById('exportJson').addEventListener('click', exportJson);
+    document.getElementById('btnImport').addEventListener('click', importJson);
+    document.getElementById('clearExpired').addEventListener('click', clearExpired);
+    document.getElementById('filterStatus').addEventListener('change', render);
+    document.getElementById('q').addEventListener('input', debounce(render, 220));
+    document.getElementById('autoMarkExpired').addEventListener('change', ()=>{
+      render();
+      addLog('Cập nhật: autoMarkExpired -> ' + document.getElementById('autoMarkExpired').checked);
+    });
+
+    // keyboard: press N to focus add code input
+    document.addEventListener('keydown', e=>{
+      if(e.key.toLowerCase()==='n'){
+        document.getElementById('code').focus();
+      }
+    });
+
+    // simple debounce
+    function debounce(fn,ms){
+      let t;
+      return (...a)=>{
+        clearTimeout(t);
+        t=setTimeout(()=>fn(...a),ms);
+      };
+    }
+
+    // initial boot
+    (function boot(){
+      if(!localStorage.getItem(LS_KEY)) save(defaultData());
+      render();
+      renderLog();
+    })();
+  </script>
+</body>
+</html>
